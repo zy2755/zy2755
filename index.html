@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">	<!--让手机按设备宽度渲染，响应式的前提-->
+	<meta name="description" content="小睦的个人主页：一些小链接、常用仪表盘、在线看动漫的地方，还有一些碎碎念。">
+	<!-- 告诉浏览器"这页的深浅色我说了算"，请它别用自带的"自动深色"功能替我们翻页。
+	     手机浏览器（尤其部分国产浏览器、微信内置浏览器）在系统深色下会把整页反色，
+	     那种反色会让浅色皮肤看起来像"被深色盖住了"，切换时还会闪一下。
+	     下面几行就是把各种"自动变黑"的功能请出去。
+
+	     ★ 关键的一行是 color-scheme，值的写法有个坑：
+	       content="light"      → 意思是"我只会用浅色"，浏览器一看"这页没做深色"，
+	                              就热心地替你把整页翻黑（这就是被反色的根源）。
+	       content="light dark" → 意思是"深浅我都支持"，同样拦不住自动翻黑。
+	       content="only light" → 只有加了这个 only，才是官方的"明确谢绝"，
+	                              浏览器会老老实实按我们 CSS 写的颜色渲染，一下都不改。
+	     （出处：Chrome 开发者博客《自动深色主题》里的 opt-out 写法。）
+	     注意：这个值由页面底部 JS 跟着皮肤一起改成 only light / only dark，
+	     所以深色皮肤下依然能拿到深色的滚动条和输入框。 -->
+	<meta name="color-scheme" content="only light">
+	<meta name="supported-color-schemes" content="light">	<!-- Safari 的旧写法，认不得 only，给个 light 就好 -->
+	<meta name="darkreader-lock">	<!-- Dark Reader 这类深色插件看到它就放过本页 -->
+	<meta name="nightmode" content="disable">	<!-- 部分国产浏览器（UC/QQ 系）的夜间模式开关 -->
+	<meta name="forceDarkMode" content="disable">	<!-- 少数内核认这个写法 -->
+	<!-- 手机浏览器顶栏（地址栏/状态栏）的取色，由底部脚本跟着当前皮肤改 -->
+	<meta name="theme-color" content="#f7f9fb">
+	<title>小睦聚合</title>
+	<link rel="icon" type="image/svg+xml" href="favicon.svg">	<!--浏览器标签页上的小图标-->
+	<link rel="alternate icon" type="image/png" href="favicon-32.png">	<!--SVG 兼容性差的老浏览器/手机内核会退回用这张-->
+	<link rel="apple-touch-icon" href="apple-touch-icon.png">	<!--iPhone 加到主屏幕时用的 180x180 大图标-->
+
+	<!-- 分享卡片：把链接发到微信/QQ 时，人家抓的就是下面这几条。
+	     og:image 先留空，由 og-image.js 现画一张 1200×630 的图填进去 -->
+	<meta property="og:type" content="website">
+	<meta property="og:title" content="小睦聚合">
+	<meta property="og:description" content="一些小链接、常用仪表盘、在线看动漫的地方，还有一些碎碎念。">
+	<meta property="og:image" content="" data-og-image>
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="" data-og-image>
+	<script src="og-image.js?v=1"></script>
+
+	<script>
+		// 深色模式第一步：抢在页面画出第一帧之前把主题定好。
+		// 顺序是：先看 localStorage 里有没有上次手动选的，
+		// 没有就问系统（prefers-color-scheme）。
+		// 不提前设的话，深色用户会先看到一下白屏再吧地变黑（行话叫 FOUC 闪烁）。
+		// localStorage 是浏览器给每个网址发的小本本，下次打开还能读到；
+		// 用 try 包住是因为个别隐私模式下读写会报错，别让小错误弄崩页面。
+		(function () {
+			var t = null;
+			try { t = localStorage.getItem('xm-theme'); } catch (e) {}
+			var valid = ['light', 'dark', 'warm', 'mint'];	// 所有合法皮肤，以后新增一套记得往这里加一个
+			if (valid.indexOf(t) === -1) {
+				t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+			}
+			document.documentElement.setAttribute('data-theme', t);
+
+			// 顺手把上面那条 color-scheme 也改成对应的"谢绝自动反色"声明：
+			// 深夜皮肤给 only dark，三套浅色皮肤给 only light。
+			// 放在这里（而不是等 body 跑脚本）是为了赶在首帧之前定好，
+			// 晚一步的话浏览器可能已经先反色一次，那一瞬间的白→黑就是"闪屏"。
+			var cs = document.querySelector('meta[name="color-scheme"]');
+			if (cs) cs.setAttribute('content', t === 'dark' ? 'only dark' : 'only light');
+		})();
+	</script>
+
+	<!-- 【样式一】主题变量表：所有颜色/圆角/间距都定义在这里。
+	     想换皮肤只改 theme.css，不用动下面的代码。
+	     末尾的 ?v=N 是「版本号」：改了 theme.css 内容后把它 +1（这次 ?v=7），
+	     浏览器一看到地址变了就会重新下载，不会拿旧的凑合。
+	     这是治浏览器缓存的土办法，简单有效。 -->
+	<link rel="stylesheet" href="theme.css?v=7">
+
+	<style>
+		/* style 块里是 CSS 世界，注释要用这种斜杠星号写法 */
+
+		/* ============================================================
+		   0. 全局重置与基础排版
+		   —— 上一版这里缺了一个"全局盒模型"声明，导致 padding 会
+		      额外撑大元素宽度。补上 border-box，间距才算得准。
+		   ============================================================ */
+		*, *::before, *::after {
+			box-sizing: border-box;		/* 宽度包含内边距和边框，布局不再溢出 */
+		}
+
+		html {
+			scroll-behavior: smooth;	/* 点击菜单跳转时平滑滚动，不"咻"地闪过去 */
+			-webkit-text-size-adjust: 100%;	/* 手机上横屏时不自动放大字体 */
+			/* 给 <html> 也铺上底色：这里才是"整张画布"的颜色。
+			   不铺的话，切换皮肤时浏览器会用它的默认底色（浅色白、深色黑）
+			   重画一帧，看起来就是闪一下。 */
+			background-color: var(--c-bg);
+			transition: background-color var(--ease);
+			/* ↑ 这一行还兼管"浏览器自带的自动深色"：声明本页支持深色后，
+			   部分手机浏览器的强制反色就不会再插手（见 <head> 里的 meta）。 */
+		}
+
+		body {
+			background-color: var(--c-bg);	/* 兜底纯色：图片没加载出来时显示这个 */
+			color: var(--c-text);			/* 正文颜色，来自主题变量 */
+			transition: background-color var(--ease), color var(--ease);	/* 切换深浅色时颜色平滑过渡，不硬切 */
+			font-family: var(--font-sans);
+			font-size: var(--fs-base);
+			line-height: var(--lh-base);	/* 中文行高给足，读起来透气 */
+			-webkit-font-smoothing: antialiased;	/* 字体渲染更细腻（Mac） */
+			margin: 0;
+			min-height: 100vh;
+			display: flex;					/* 让页脚能贴到底部 */
+			flex-direction: column;
+			position: relative;				/* 给下面那层光点做定位基准 */
+			overflow-x: hidden;				/* 光点飘到屏幕外时不出现横向滚动条 */
+			/* 壁纸：具体用哪张由 theme.css 里的 --bg-image 变量决定
+			   （浅色=柔和渐变，深色=夜空，手机自动换竖版） */
+			background-image: var(--bg-image);	/* 从主题变量读取，换壁纸不用改这里 */
+			background-size: cover;
+			background-position: center;
+			background-repeat: no-repeat;
+			background-attachment: fixed;	/* 滚动时壁纸不动，更像"墙纸" */
+		}
+
+		/* 氛围光点层：固定在屏幕最底层、不拦鼠标。
+		   body::before / ::after 各画一层"重复的径向渐变圆点"，
+		   两层错开尺寸和速度往上飘 —— 纯 CSS 实现，不用 canvas，
+		   省电、不卡、也能被 prefers-reduced-motion 一键关掉。 */
+		body::before,
+		body::after {
+			content: '';
+			position: fixed;
+			left: 0;
+			right: 0;
+			top: -50%;				/* 上下各留半屏余量，飘动时不会露出空档 */
+			bottom: -50%;
+			z-index: -1;			/* 压在内容和壁纸下面 */
+			pointer-events: none;	/* 鼠标穿透，不影响点击 */
+			background-repeat: repeat;
+			transition: opacity var(--ease);
+		}
+		body::before {
+			background-image:
+				radial-gradient(circle, var(--dot-1) 0 2px, transparent 2.6px),
+				radial-gradient(circle, var(--dot-2) 0 3px, transparent 3.8px);
+			background-size: 260px 260px, 420px 420px;
+			animation: floatUp 26s linear infinite;
+		}
+		body::after {
+			background-image:
+				radial-gradient(circle, var(--dot-3) 0 1.6px, transparent 2.2px),
+				radial-gradient(circle, var(--dot-4) 0 2.6px, transparent 3.2px);
+			background-size: 340px 340px, 520px 520px;
+			background-position: 120px 60px, 30px 200px;
+			animation: floatUp 44s linear infinite;
+		}
+		@keyframes floatUp {
+			from { transform: translateY(0); }
+			to   { transform: translateY(-260px); }
+		}
+
+		/* 内容统一限宽并居中，屏幕再宽也不会拉成一条长线 */
+		.nav-inner, header, #clock, main, footer {
+			width: 100%;
+			max-width: var(--content-max);
+			margin-left: auto;
+			margin-right: auto;
+		}
+
+		/* ============================================================
+		   0.5 入场动画与渐变标题（跟"绮望·诗蔻蒂"那站学来的两招）
+		   ------------------------------------------------------------
+		   · fadeUp：从下方 18px 淡入。JS 给每个要出场的元素加 .reveal +
+		     内联 --d（延迟秒数），元素滚进视野时再加 .in 触发。
+		   · gradText：文字本身没颜色，颜色来自一层会缓慢流动的渐变，
+		     再被 background-clip 抠出来填进字里。
+		   ============================================================ */
+		@keyframes fadeUp {
+			from { opacity: 0; transform: translateY(18px); }
+			to   { opacity: 1; transform: none; }
+		}
+		.reveal {
+			opacity: 0;		/* 还没滚到时先隐身 */
+		}
+		.reveal.in {
+			animation: fadeUp .62s cubic-bezier(.22, .68, .3, 1) both;
+			animation-delay: var(--d, 0s);
+		}
+		@keyframes gradShift {
+			0%   { background-position: 0% 50%; }
+			50%  { background-position: 100% 50%; }
+			100% { background-position: 0% 50%; }
+		}
+		.grad-text {
+			background-image: linear-gradient(90deg, var(--c-primary), var(--c-accent), var(--c-primary-hover), var(--c-primary));
+			background-size: 300% 100%;		/* 背景比文字宽 3 倍，位移时颜色才会"流" */
+			-webkit-background-clip: text;
+			background-clip: text;
+			color: transparent;				/* 让字变成渐变背景的"窗口" */
+			animation: gradShift 9s ease-in-out infinite;
+		}
+
+		/* ============================================================
+		   1. 顶部导航
+		   ============================================================ */
+		nav {
+			position: sticky;			/* 粘在屏幕顶部，页面滚动时菜单不跑掉 */
+			top: 0;
+			background: var(--nav-bg);	/* 半透明底色（浅色皮肤=白，深色=夜蓝） */
+			transition: background var(--ease);
+			backdrop-filter: blur(var(--nav-blur));			/* 毛玻璃效果 */
+			-webkit-backdrop-filter: blur(var(--nav-blur));	/* Safari 也要写一份 */
+			border-bottom: 1px solid var(--c-border);
+			z-index: 10;				/* 浮在内容上面 */
+		}
+		.nav-inner {
+			display: flex;				/* 让菜单项横向排成一行 */
+			justify-content: center;	/* 整行居中 */
+			flex-wrap: wrap;			/* 屏幕太窄时自动换行 */
+			gap: var(--sp-1);
+			padding: var(--sp-3) var(--page-pad-x);
+		}
+		nav a {
+			text-decoration: none;		/* 去掉链接默认下划线 */
+			color: var(--c-text-muted);	/* 菜单默认是次要文字的灰，不抢戏 */
+			padding: var(--sp-2) var(--sp-4);
+			border-radius: var(--radius-pill);	/* 胶囊形圆角 */
+			font-size: var(--fs-sm);
+			font-weight: var(--fw-medium);
+			line-height: var(--lh-tight);
+			transition: background var(--ease), color var(--ease);
+		}
+		nav a:hover {
+			background: var(--c-surface-hover);	/* 悬停时有个底色反馈 */
+			color: var(--c-primary);			/* 同时文字变主色 */
+		}
+
+		/* 深色模式切换按钮：长得和导航项一样，但它是 button，
+		   要手动清掉浏览器默认样式（灰底、边框、不是页面字体） */
+		#themeToggle {
+			appearance: none;			/* 去掉系统按钮的原生皮肤 */
+			border: none;
+			background: transparent;
+			cursor: pointer;			/* 鼠标移上去变小手 */
+			-webkit-tap-highlight-color: transparent;	/* 手机上点它不要闪那圈灰蓝高亮（会像"闪屏"） */
+			font-family: inherit;		/* button 默认不用页面的字体，要补一下 */
+			color: var(--c-text-muted);
+			padding: var(--sp-2) var(--sp-4);
+			border-radius: var(--radius-pill);
+			font-size: var(--fs-sm);
+			font-weight: var(--fw-medium);
+			line-height: var(--lh-tight);
+			transition: background var(--ease), color var(--ease);
+		}
+		#themeToggle:hover {
+			background: var(--c-surface-hover);
+			color: var(--c-primary);
+		}
+
+		/* ============================================================
+		   2. 链接通用样式
+		   ============================================================ */
+		a {
+			color: var(--c-primary);
+			text-decoration: none;
+			border-bottom: 1px solid transparent;	/* 先占位，悬停时再显形，避免文字抖动 */
+			transition: color var(--ease), border-color var(--ease);
+			-webkit-tap-highlight-color: transparent;	/* 手机上点链接不闪那圈灰蓝高亮 */
+		}
+		a:hover {
+			color: var(--c-primary-hover);	/* 伪类：鼠标悬停时链接变色 */
+			border-bottom-color: currentColor;	/* 悬停时出现一条下划线 */
+		}
+		/* 鼠标点进去之后浏览器默认那圈描边太突兀，换成和主色一致的柔和光圈 */
+		:focus-visible {
+			outline: 2px solid var(--c-primary);
+			outline-offset: 2px;
+			border-radius: var(--radius-sm);
+		}
+
+		/* ============================================================
+		   3. 页面标题区
+		   ============================================================ */
+		header {
+			text-align: center;			/* 水平居中 */
+			font-size: var(--fs-2xl);	/* 设置字号大小 */
+			font-weight: var(--fw-bold);/* 文字加粗 */
+			color: var(--c-text-strong);
+			letter-spacing: 0.02em;		/* 字距微微拉开，显得舒展 */
+			line-height: var(--lh-tight);
+			padding: var(--sp-8) var(--page-pad-x) var(--sp-4);
+		}
+
+		/* 时间：做成一个居中胶囊，而不是裸奔的一行字 */
+		#clock {
+			width: fit-content;
+			text-align: center;
+			font-size: var(--fs-md);
+			color: var(--c-text-muted);
+			background: var(--c-surface);
+			border: 1px solid var(--c-border);
+			border-radius: var(--radius-pill);
+			box-shadow: 0 1px 2px var(--c-shadow);
+			padding: var(--sp-2) var(--sp-5);
+			margin-bottom: var(--sp-7);
+			letter-spacing: 0.02em;		/* 字距稍微拉开一点，更好看 */
+			font-variant-numeric: tabular-nums;	/* 数字等宽，秒数跳动时宽度不抖 */
+		}
+
+		/* 天气：靠访问者的 IP 猜出城市，再拉一次实时天气。
+		   和 #clock 一样是个居中胶囊，两者上下叠着，风格统一。
+		   还没拉到数据时整块藏起来（:empty），拉到了再淡入，避免出现空框或"加载中"字样闪一下。 */
+		#weather {
+			width: fit-content;
+			text-align: center;
+			font-size: var(--fs-md);
+			color: var(--c-text-muted);
+			background: var(--c-surface);
+			border: 1px solid var(--c-border);
+			border-radius: var(--radius-pill);
+			box-shadow: 0 1px 2px var(--c-shadow);
+			padding: var(--sp-2) var(--sp-5);
+			margin: 0 auto var(--sp-7);	/* 左右 auto 才能像时间那样居中 */
+			/* 县名可能很长（"阜新蒙古族自治县"），fit-content 会一路撑到整屏宽、
+			   贴着屏幕两边。留出跟页面内容一样宽度的左右边距，最多只到那儿。 */
+			max-width: calc(100% - 2 * var(--page-pad-x));
+			letter-spacing: 0.02em;
+			font-variant-numeric: tabular-nums;	/* 温度数字等宽，刷新时宽度不抖 */
+			animation: wx-in 0.5s ease both;	/* 拿到数据后轻轻淡入，不突兀 */
+		}
+		#weather:empty {
+			display: none;				/* 没数据（或定位失败）就整块收起，不留空胶囊 */
+		}
+		/* 每一段（"多云 26°C"）各自不拆开，要换行就在"·"那里换，看着整齐 */
+		#weather > span {
+			white-space: nowrap;
+		}
+		#weather .wx-icon {
+			margin-right: 0.35em;		/* 图标和文字之间留口气 */
+		}
+		#weather .wx-city {
+			color: var(--c-text-strong);	/* 城市名比气温数字重一点，一眼能扫到 */
+		}
+		#weather .wx-sep {
+			margin: 0 0.5em;
+			opacity: 0.45;				/* 分隔点点淡一点，别抢戏 */
+		}
+		@keyframes wx-in {
+			from { opacity: 0; transform: translateY(4px); }
+			to   { opacity: 1; transform: translateY(0); }
+		}
+		/* 有"减少动态效果"偏好的访客，就别做这个小动画了 */
+		@media (prefers-reduced-motion: reduce) {
+			#weather { animation: none; }
+		}
+
+		/* 问候语：按"现在几点"换一句人话，给页面添点温度。
+		   文字全部来自 data.js 的 greetings，改词不用碰这里。
+		   结构 = 小图标 + 主问候 + 一行小注脚；注脚为空时整行自动收起。 */
+		#greeting {
+			width: fit-content;
+			margin: 0 auto var(--sp-3);
+			padding: 0 var(--page-pad-x);
+			text-align: center;
+			font-size: var(--fs-lg);
+			color: var(--c-text-strong);
+			letter-spacing: 0.02em;
+			line-height: var(--lh-tight);
+		}
+		#greeting .greet-icon {
+			margin-right: 0.3em;		/* 图标和文字之间留口气 */
+		}
+		#greeting .greet-note {
+			display: block;				/* 小注脚另起一行 */
+			margin-top: var(--sp-1);
+			font-size: var(--fs-sm);
+			color: var(--c-text-muted);
+			letter-spacing: 0.04em;
+		}
+		#greeting .greet-note:empty {
+			display: none;				/* 没写小注脚就整行收起，不留空档 */
+		}
+
+		/* ============================================================
+		   4. 主内容网格
+		   ============================================================ */
+		main {
+			display: grid;					/* 开启网格布局 */
+			grid-template-columns: repeat(3, 1fr);	/* 三列，每列等宽 */
+			gap: var(--gap-grid);			/* 列与列之间的间距 */
+			padding: 0 var(--page-pad-x) var(--sp-6);
+			align-items: start;				/* 各列顶对齐，高度互不拉伸 */
+			flex: 1;						/* 占满剩余高度，把页脚推到底部 */
+		}
+
+		h1 {
+			color: var(--c-text-strong);
+			text-align: center;
+			grid-column: 1 / -1;		/* 让h1横跨所有列，独占一整行 */
+			font-size: var(--fs-2xl);
+			font-weight: var(--fw-bold);
+			line-height: var(--lh-tight);
+			margin: 0 0 var(--sp-2);
+		}
+		h2, h3, h4 {
+			color: var(--c-text-strong);
+			font-size: var(--fs-lg);
+			font-weight: var(--fw-bold);
+			line-height: var(--lh-tight);
+			margin: 0 0 var(--sp-4);
+			padding-bottom: var(--sp-3);
+			border-bottom: 1px solid var(--c-border);	/* 标题下加一条细线，层次更清楚 */
+		}
+
+		/* 卡片：半透明底 + 毛玻璃 + 极淡投影 + 大圆角，
+		   这是"轻盈感"的主要来源（跟学来的玻璃拟态） */
+		.col {
+			background: var(--c-card-bg);
+			backdrop-filter: blur(14px);			/* 毛玻璃：透出后面的壁纸和光点 */
+			-webkit-backdrop-filter: blur(14px);
+			border: 1px solid var(--c-card-border);
+			border-radius: var(--radius-lg);
+			box-shadow: 0 6px 20px var(--c-shadow);
+			padding: var(--sp-6) var(--sp-6) var(--sp-5);
+			transition: background-color var(--ease), box-shadow var(--ease), border-color var(--ease), transform var(--ease);
+		}
+		.col:hover {
+			box-shadow: 0 14px 34px var(--c-shadow-hover);	/* 悬停时轻轻浮起 */
+			border-color: var(--c-border-hover);
+			transform: translateY(-4px);
+		}
+		.col p {
+			margin: 0 0 var(--sp-3);	/* 段落之间留出呼吸空间 */
+		}
+		.col p:last-child {
+			margin-bottom: 0;			/* 最后一段不留多余尾巴 */
+		}
+
+		/* 卡片内如果直接放列表（以后用 data.js 加条目时可能用到） */
+		.col ul {
+			margin: 0;
+			padding-left: var(--sp-5);
+		}
+
+		/* ============================================================
+		   4.5 分享缩略图：不给访客看，只在页面里真的画一遍
+		   og-image.js 用 canvas 生成 share.png 需要 DOM 里有这张图；
+		   这里把它缩到不可见，但不设 display:none（否则某些浏览器不加载）。
+		   ============================================================ */
+		.share-gen {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			opacity: 0;
+			pointer-events: none;
+			left: -9999px;
+		}
+
+		/* ============================================================
+		   5. 页脚
+		   ============================================================ */
+		footer {
+			text-align: center;
+			font-size: var(--fs-xs);
+			color: var(--c-text-faint);
+			line-height: var(--lh-loose);
+			padding: var(--sp-7) var(--page-pad-x) var(--sp-8);
+		}
+
+		/* ============================================================
+		   5.5 皮肤预览条（临时件）
+		   放在页脚是为了"平时不打扰、想看随时能点"。
+		   三个小胶囊 = 三套浅色皮肤；深夜模式由导航右侧的按钮管。
+		   用 aria-pressed 标当前选中项，顺带对读屏软件也友好。
+		   ============================================================ */
+		.skins {
+			display: flex;					/* 横排一行 */
+			justify-content: center;
+			align-items: center;
+			flex-wrap: wrap;				/* 太窄就换行 */
+			gap: var(--sp-2);
+			margin-bottom: var(--sp-5);
+		}
+		.skins-label {
+			color: var(--c-text-faint);
+			font-size: var(--fs-xs);
+		}
+		.skin-pill {
+			appearance: none;						/* 同样是 button，得手动清掉系统默认皮肤 */
+			-webkit-tap-highlight-color: transparent;	/* 手机上点它别闪高亮 */
+			border: 1px solid var(--c-border);
+			background: var(--c-surface);
+			color: var(--c-text-muted);
+			cursor: pointer;
+			font-family: inherit;
+			font-size: var(--fs-xs);
+			font-weight: var(--fw-medium);
+			line-height: var(--lh-tight);
+			padding: var(--sp-1) var(--sp-4);
+			border-radius: var(--radius-pill);
+			transition: background var(--ease), color var(--ease), border-color var(--ease);
+		}
+		.skin-pill:hover {
+			background: var(--c-surface-hover);
+			color: var(--c-primary);
+			border-color: var(--c-border-hover);
+		}
+		/* 当前生效的那套：淡主色底 + 主色描边，一眼看得出 */
+		.skin-pill[aria-pressed="true"] {
+			background: var(--c-primary-soft);		/* 这个变量终于派上用场了 */
+			border-color: var(--c-primary);
+			color: var(--c-primary);
+		}
+
+		/* 页脚那行"最近更新"，比页脚正文再淡一点，像一枚不抢眼的小印记 */
+		.build-tag {
+			opacity: .72;
+			letter-spacing: .04em;
+		}
+
+		/* 「被自动反色」的自检提示条。
+		   平时是 hidden，只有脚本真的测出浏览器在替我们翻黑时才现身。
+		   刻意用描边而不填实底——它出现时整页颜色本来就已经不可信了，
+		   再叠一块色块反而更乱。 */
+		.auto-dark-hint {
+			display: inline-block;
+			margin-top: var(--sp-2);
+			padding: 4px 10px;
+			border: 1px solid var(--c-border-hover);
+			border-radius: var(--radius-pill);
+			color: var(--c-text-muted);
+			font-size: var(--fs-xs);
+		}
+		.auto-dark-hint[hidden] { display: none; }   /* hidden 要压得住 display:inline-block */
+
+		/* 尊重系统的"减少动效"设置：某些人晕动，那就不动 */
+		@media (prefers-reduced-motion: reduce) {
+			html { scroll-behavior: auto; }
+			.col:hover { transform: none; }
+			/* 光点层停住、渐变动画停住、入场动画直接显示终态 */
+			body::before,
+			body::after { animation: none; }
+			.grad-text { animation: none; }
+			.reveal { opacity: 1; }
+			.reveal.in { animation: none; }
+			* { transition-duration: 0.01ms !important; }
+		}
+
+		/* ============================================================
+		   6. 媒体查询：屏幕宽度小于600px（手机）时，改成单列布局
+		   ============================================================ */
+		@media (max-width: 600px) {
+			main {
+				grid-template-columns: 1fr;	/* 只有一列 */
+			}
+			header {
+				font-size: var(--fs-xl);	/* 手机上标题缩小，不占屏 */
+				padding-top: var(--sp-6);
+			}
+			h1 {
+				font-size: var(--fs-xl);
+			}
+			/* 手机上把留白收窄，但不至于挤 */
+			:root {
+				--page-pad-x: 16px;
+				--gap-grid: 16px;
+			}
+			/* 天气胶囊在手机上更紧凑一点：字号小一号、分隔点靠拢、字距收紧。
+			   这样常规的"市+县"（连云港灌南 · 多云 26°C · 21~27°C · 体感 29°C）
+			   才能挤在一行里；不然会折成两行、还撑满整屏。 */
+			#weather {
+				font-size: 0.85rem;
+				padding: var(--sp-2) var(--sp-3);
+				letter-spacing: 0;
+			}
+			#weather .wx-sep {
+				margin: 0 0.2em;
+			}
+			.col {
+				padding: var(--sp-5);
+				border-radius: var(--radius-md);	/* 小屏上圆角小一点更协调 */
+			}
+			nav a {
+				padding: var(--sp-1) var(--sp-3);
+				font-size: var(--fs-xs);
+			}
+			#themeToggle {
+				padding: var(--sp-1) var(--sp-3);
+				font-size: var(--fs-xs);
+			}
+			body {
+				background-attachment: scroll;			/* 手机上关掉固定，避免滚动卡顿 */
+				/* 壁纸换竖版的逻辑也搬去 theme.css 了（--bg-image 变量统一管理） */
+			}
+			/* 光点层在手机上停掉：省电，也避免小屏上滚动时掉帧 */
+			body::before,
+			body::after { animation: none; }
+			/* 小屏上少一列，卡片一律单列，防止网格被撑破 */
+			main { grid-template-columns: 1fr; }
+		}
+	</style>
+</head>
+<body>
+	<nav>	<!--顶部导航菜单：点击跳到对应模块-->
+		<div class="nav-inner">
+			<a href="#top">首页</a>
+			<a href="#links">一些小链接</a>
+			<a href="#projects">我的项目</a>
+			<a href="#dash">仪表盘</a>
+			<a href="#dongman">动漫</a>
+			<a href="#notes">一些碎碎念</a>
+			<button id="themeToggle" type="button" title="切换深色/浅色模式">◐ 夜间</button>	<!--文字由 JS 根据当前模式换-->
+		</div>
+	</nav>
+
+	<header id="top" class="grad-text">小睦巨献</header>	<!--HTML语义头部标签；渐变字效果来自 .grad-text -->
+	<!--问候语：文字由下面的脚本照着 data.js 的 greetings 按当前钟点填。
+	     这里写的是 data.js 没加载成功时的静态兜底，不要删。 -->
+	<div id="greeting"><span class="greet-icon">🌿</span><span id="greetText">你好，和田</span><span id="greetNote" class="greet-note"></span></div>
+	<div id="clock">时间加载中…</div>	<!--时间就显示在这个盒子里，由下面的JS负责填内容-->
+	<!--天气：内容由下面的脚本按"访问者的IP→城市→实时天气"填进来。
+	     这里故意留空——没拉到数据时 CSS 会把整个胶囊藏起来，不会露出空框。 -->
+	<div id="weather"></div>
+
+	<main>
+		<h1 class="grad-text">Hello, World!</h1>
+
+		<div class="col" id="links">
+			<h2>一些小链接</h2>
+			<p>欢迎参观<a href="https://github.com/zy2755" target="_blank" rel="noopener noreferrer">我的GitHub首页</a></p>
+			<p>这里是国内可用的<a href="https://fankuhub.com/" target="_blank" rel="noopener noreferrer">动漫查询库</a></p>
+			<p>看看<a href="https://mirrorchyan.com/zh/get-start" target="_blank" rel="noopener noreferrer">Mirror酱</a></p>
+			<p>我不要<a href="https://www.autohanding.com/" target="_blank" rel="noopener noreferrer">手抄作业</a></p>
+		</div>
+
+		<div class="col" id="projects">
+			<h2>我的项目</h2>
+			<p>最近在写<a href="https://github.com/zy2755/project-hub" target="_blank" rel="noopener noreferrer">project-hub</a>，本地项目与 GitHub 仓库的管理面板，免开终端就能提交推送</p>
+			<p>还有<a href="https://github.com/zy2755/MuFileTools" target="_blank" rel="noopener noreferrer">MuFileTools</a>，PDF / 图片格式转换的桌面小工具</p>
+			<p>顺手做的<a href="https://github.com/zy2755/chunkdl" target="_blank" rel="noopener noreferrer">chunkdl</a>，纯标准库的断点续传下载器</p>
+			<p>剪视频用得上<a href="https://github.com/zy2755/video-frame-grab" target="_blank" rel="noopener noreferrer">video-frame-grab</a>，拖进一段视频，精确抠出某一帧</p>
+			<p>上课老记不住教室，于是<a href="https://github.com/zy2755/AnonSchedule" target="_blank" rel="noopener noreferrer">AnonSchedule</a>，Kotlin 写的课程表 App</p>
+			<p>其余的都在这儿，慢慢搬：<a href="https://github.com/zy2755?tab=repositories" target="_blank" rel="noopener noreferrer">GitHub 仓库列表</a></p>
+		</div>
+
+		<div class="col" id="dash">
+			<h2>仪表盘</h2>
+			<p>这里是<a href="https://platform.deepseek.com/usage" target="_blank" rel="noopener noreferrer">DeepSeek开放平台</a></p>
+			<p>这里是<a href="https://console.volcengine.com/ark/region:cn-beijing/subscription/coding-plan" target="_blank" rel="noopener noreferrer">火山方舟</a></p>
+			<p>这里是<a href="https://console.bce.baidu.com/ai-engine/speech/overview/index" target="_blank" rel="noopener noreferrer">百度智能云</a></p>
+			<p>这里是<a href="https://home.console.aliyun.com/home/dashboard/ProductAndService?spm=5176.28507329.J_4VYgf18xNlTAyFFbOuOQe.d_quick_access_5.16b08bb2xxt7Jf" target="_blank" rel="noopener noreferrer">阿里云百炼</a></p>
+			<p>这里是<a href="https://platform.xiaomimimo.com/console/plan-manage" target="_blank" rel="noopener noreferrer">小米 MiMo</a></p>
+			<p>这里是<a href="https://maas.xfyun.cn/modelService" target="_blank" rel="noopener noreferrer">讯飞星辰</a></p>
+		</div>
+
+		<div class="col" id="dongman">
+			<h2>来在线看动漫</h2>
+			<p>这是<a href="https://next.xifanacg.com/">稀饭动漫</a>，这个还行</p>
+			<p>这是<a href="https://gugu.fan/">咕咕番</a></p>
+			<p>不过还是推荐下载高清原片或在软件上看</p>
+			<p>广告不会太多，而且相比更稳定</p>
+			<p>记得配好屏蔽广告的插件</p>
+		</div>
+
+		<div class="col" id="notes">
+			<h2>一些碎碎念</h2>
+			<p>请尽情挥洒您的创意！</p>
+			<p>不知道是不是“芜湖起飞”的原因，不让代理</p>
+		</div>
+
+	</main>
+
+	<footer>
+		<!-- 皮肤预览条：临时放在这里，方便一眼对比几套配色。
+		     如果哪套你觉得不好看，删掉 <button> 那一行就行（变量可以留着）。
+		     哪天定下来了，可以把这一整块搬去顶部导航长期保留。 -->
+		<div class="skins">
+			<span class="skins-label">皮肤预览</span>
+			<button class="skin-pill" type="button" data-skin="light">雾蓝</button>
+			<button class="skin-pill" type="button" data-skin="warm">暖米</button>
+			<button class="skin-pill" type="button" data-skin="mint">薄荷</button>
+		</div>
+		<span id="footNote">本网站由超级小睦强力驱动</span><br>	<!--这行字由 data.js 的 footer 覆盖；没加载成功时显示里面的静态兜底-->
+		创建于2026/09/15<br>
+		<!-- 「最近更新」这行不用手改：底部脚本会读这张网页的 Last-Modified
+		     （也就是服务器上这个文件的最后修改时间）填进去。
+		     好处是——你打开后看到的是哪天的版本，一眼就知道：
+		     如果这行显示的是旧日期，说明你拿到的是缓存里的老副本，不是没更新，是没拉到。 -->
+		<span id="buildTag" class="build-tag">最近更新 —</span>
+		<!-- 平时藏着的自检提示：只有脚本真的测出"浏览器在替我们翻黑"时才显示。
+		     有了它，"是不是那个功能在捣乱"就不用靠猜了。 -->
+		<span id="autoDarkHint" class="auto-dark-hint" hidden>检测到浏览器正在自动反色，页面配色可能不准</span>
+	</footer>
+
+	<!-- 下面这个 img 不给访客看，只在页面里真的加载一遍 favicon，
+	     好让 og-image.js（分享缩略图）能把它画进图里。 -->
+	<img class="share-gen" src="favicon.svg" alt="" aria-hidden="true">
+
+	<script src="data.js?v=10"></script>
+	<script>
+		// 这里是 JavaScript 地盘：负责"网页会做什么"
+		// 注释用 // 或 /* */ 都可以
+
+		/* ---------- 第 0 步：把 data.js 里的数据渲染成页面 ----------
+		   以前这里是写死的一堆 <div>，现在文案都在 data.js 里，
+		   这段脚本负责"照着数据铺卡片"。以后加链接只改 data.js。 */
+		(function renderFromData() {
+			if (typeof siteData === 'undefined') return;	// data.js 没加载成功就保持静态内容
+
+			// 1) 导航：首页 + 各卡片名
+			var navInner = document.querySelector('.nav-inner');
+			if (navInner) {
+				navInner.querySelectorAll('a').forEach(function (a) { a.remove(); });
+				var toggle = document.getElementById('themeToggle');
+				siteData.nav.forEach(function (item) {
+					var a = document.createElement('a');
+					a.href = '#' + item.id;
+					a.textContent = item.name;
+					navInner.insertBefore(a, toggle);
+				});
+			}
+
+			// 2) 页面上几处文字
+			var header = document.querySelector('header');
+			if (header && siteData.homeTitle) header.textContent = siteData.homeTitle;
+			var h1 = document.querySelector('h1');
+			if (h1 && siteData.pageTitle) h1.textContent = siteData.pageTitle;
+			document.title = siteData.brand + '聚合';
+			if (siteData.footer) {
+				var foot = document.getElementById('footNote');
+				if (foot) foot.textContent = siteData.footer;
+			}
+
+			// 2.5) <head> 里那两条介绍文案也一并从 data.js 取，
+			//      省得以后改了 data.js 还要记得回来改 meta（分享卡片用的就是它们）
+			if (siteData.siteDesc) {
+				document.querySelectorAll('meta[name="description"], meta[property="og:description"]').forEach(function (m) {
+					m.setAttribute('content', siteData.siteDesc);
+				});
+			}
+
+			// 3) 卡片
+			var main = document.querySelector('main');
+			if (main) {
+				main.querySelectorAll('.col').forEach(function (c) { c.remove(); });
+				siteData.cards.forEach(function (card) {
+					var col = document.createElement('div');
+					col.className = 'col';
+					col.id = card.id;
+
+					var h2 = document.createElement('h2');
+					h2.textContent = card.title;
+					col.appendChild(h2);
+
+					(card.items || []).forEach(function (it) {
+						var p = document.createElement('p');
+						p.appendChild(document.createTextNode(it.text || ''));
+						if (it.link) {
+							var a = document.createElement('a');
+							a.href = it.link;
+							a.target = '_blank';
+							a.rel = 'noopener noreferrer';
+							a.textContent = it.linkText || it.link;
+							p.appendChild(a);
+						}
+						// tail（写法一）：链接后面的尾巴文字，推荐写法
+						if (it.tail) p.appendChild(document.createTextNode(it.tail));
+						// rest（写法二）：一整句里把网址放 link，剩下的话放 rest，
+						// 方便一长句直接粘贴进来，不用拆成 text + tail 两段
+						if (it.rest) p.appendChild(document.createTextNode(it.rest));
+						col.appendChild(p);
+					});
+
+					(card.notes || []).forEach(function (txt) {
+						var p = document.createElement('p');
+						p.textContent = txt;
+						col.appendChild(p);
+					});
+
+					main.appendChild(col);
+				});
+			}
+		})();
+
+		function updateClock() {
+			const now = new Date();										// 拿到"此刻"的时间对象
+			const y  = now.getFullYear();								// 年
+			const m  = String(now.getMonth() + 1).padStart(2, '0');		// 月（注意：从0开始算，所以要+1）
+			const d  = String(now.getDate()).padStart(2, '0');			// 日
+			const hh = String(now.getHours()).padStart(2, '0');			// 时
+			const mm = String(now.getMinutes()).padStart(2, '0');		// 分
+			const ss = String(now.getSeconds()).padStart(2, '0');		// 秒
+			const week = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][now.getDay()];
+
+			// 把拼好的文字塞进 id 为 clock 的那个盒子里
+			document.getElementById('clock').textContent =
+				y + '年' + m + '月' + d + '日 ' + week + ' ' + hh + ':' + mm + ':' + ss;
+		}
+
+		/* ---------- 顶部问候语：跟着"现在几点"换一句 ----------
+		   时段表在 data.js 的 greetings 里（换词不用碰这个文件）。
+		   规则：取"from 不大于当前小时"的最后一条，列表按钟点顺序写，末条自然兜底。 */
+		let lastGreet = null;				// 记住上次用的是哪条，避免每秒都去改 DOM
+		function updateGreeting() {
+			if (typeof siteData === 'undefined' || !siteData.greetings) return;	// data.js 没加载成功就保留静态兜底
+
+			const h = new Date().getHours();
+			let pick = siteData.greetings[0];
+			siteData.greetings.forEach(function (g) {
+				if (h >= g.from) pick = g;	// 能匹配上的最后一条，就是当前时段
+			});
+			if (pick === lastGreet) return;	// 时段没变就什么都不用做（整点一到它会自己换）
+			lastGreet = pick;
+
+			const elIcon = document.querySelector('#greeting .greet-icon');
+			const elText = document.getElementById('greetText');
+			const elNote = document.getElementById('greetNote');
+			if (elIcon) elIcon.textContent = pick.icon || '';
+			if (elText) elText.textContent = pick.text || '';
+			if (elNote) elNote.textContent = pick.note || '';	// 留空时 CSS 会把这一行收起来
+		}
+
+		updateClock();						// 打开页面先立刻显示一次，免得有一秒空白
+		updateGreeting();					// 问候语也先定一次
+		setInterval(function () {			// 每1000毫秒（1秒）自动执行一次，时间就"活"了
+			updateClock();
+			updateGreeting();				// 顺带看一眼是否跨进了新时段
+		}, 1000);
+
+		/* ---------- 天气：按访问者的 IP 猜城市，再拉实时天气 ----------
+		   两步走，两步各有备用：
+		     ① 定位：`api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=zh`
+		        —— 不带坐标时它就按访问者的 IP 判断，一次给出**中文城市名 + 经纬度**；
+		        备用 `get.geojs.io/v1/ip/geo.json`（只保证给经纬度）。
+		     ② 天气：`api.open-meteo.com/v1/forecast`，用经纬度查，不需要申请密钥。
+		   为什么不用更省事的接口？网页有两条硬规矩，很多免费接口都栽在这：
+		     · 站点是 https，就不能再调 http 接口（会被浏览器直接拦），所以 ip-api 用不了；
+		     · 接口必须明确允许跨域（Access-Control-Allow-Origin）。
+		       太平洋电脑网那个返回中文但不允许跨域；ipapi.co 实测也不给这个头，被 CORS 拦掉。
+		     · 还有个更隐蔽的坑：ipwho.is 跨域没问题，但免费额度用超会返回 429，
+		       而且响应体里没有经纬度（看着像成功、其实是个空壳）——踩过，已整个换掉。
+		   整个流程不弹窗、不报错——任一步失败就安安静静不显示，
+		   宁可这块不出现，也不让访客看到一行红字或空框。
+		   想换接口、调缓存策略，改下面这几个常量就行。 */
+
+		(function initWeather() {
+			var box = document.getElementById('weather');
+			if (!box) return;							// 页面上没这个盒子就什么都不做
+
+			// 缓存策略：**缓存只用来"让页面立刻有内容"，不用来"省掉这次请求"**。
+			//   刚拉过不到 FRESH_MS（2 分钟）→ 直接用缓存，不再请求（避免手抖连点刷新时反复打接口）；
+			//   超过 2 分钟 → 先把缓存贴上垫底，同时**照样去拉最新**，拉回来覆盖。
+			// 为什么不用"30 分钟内不请求"那种省事写法：万一缓存里存的是错的城市
+			//   （换了网络、或第一次打开时正挂着代理），只靠缓存会一直显示那个错的，没法自愈。
+			var FRESH_MS = 2 * 60 * 1000;				// 2 分钟内算"很新"，直接用
+			// 缓存键带版本号：以后万一改了数据结构，把它后面的数字加一，
+			// 旧访客浏览器里的老格式缓存就自动作废，不会拿旧数据当新数据用。
+			var CACHE_KEY = 'wxCacheV2';
+
+			// WMO 天气代码 → 中文天气名 + 一个 emoji。
+			// 代码表出自 open-meteo 官方文档，按区间归类，不用一条条穷举。
+			function describeWeather(code) {
+				if (code === 0)                    return { icon: '☀️',  text: '晴' };
+				if (code === 1)                    return { icon: '🌤',  text: '晴间多云' };
+				if (code === 2)                    return { icon: '⛅',  text: '多云' };
+				if (code === 3)                    return { icon: '☁️',  text: '阴' };
+				if (code === 45 || code === 48)    return { icon: '🌫',  text: '雾' };
+				if (code >= 51 && code <= 57)      return { icon: '🌦',  text: '毛毛雨' };
+				if (code >= 61 && code <= 67)      return { icon: '🌧',  text: '雨' };
+				if (code >= 71 && code <= 77)      return { icon: '❄️',  text: '雪' };
+				if (code >= 80 && code <= 82)      return { icon: '🌧',  text: '阵雨' };
+				if (code >= 85 && code <= 86)      return { icon: '🌨',  text: '阵雪' };
+				if (code >= 95 && code <= 99)      return { icon: '⛈',  text: '雷阵雨' };
+				return { icon: '🌡', text: '天气' };		// 没见过的代码也别留白
+			}
+
+			// 取一个带超时的 JSON：接口半天不回就别干等，直接算失败
+			function getJSON(url, timeoutMs) {
+				return new Promise(function (resolve, reject) {
+					var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+					var timer = setTimeout(function () {
+						if (ctl) ctl.abort();
+						reject(new Error('timeout'));
+					}, timeoutMs || 6000);
+					fetch(url, ctl ? { signal: ctl.signal } : undefined)
+						.then(function (r) { return r.json(); })
+						.then(function (data) { clearTimeout(timer); resolve(data); })
+						.catch(function (err) { clearTimeout(timer); reject(err); });
+				});
+			}
+
+			// ① 定位 + 译名一步到位。
+			//    BigDataCloud 这个接口不带坐标时，就是按访问者的 IP 自己判断，
+			//    一次返回两级中文地名（"连云港市" + "灌南縣"）+ 经纬度，
+			//    等于把"拿坐标"和"译中文名"两步合成一步，也少打一个接口。
+			//    ⚠️ 校验必须抠到经纬度本身是有效数字：免费接口限流时（HTTP 429）
+			//    会返回一个没有经纬度的空壳，只看有没有返回就往下走会拿到 undefined，
+			//    最后整块天气不显示，而且因为设计成"失败静默隐藏"，页面零报错、极难查。
+			function locate() {
+				return getJSON('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=zh', 6000)
+					.then(function (g) {
+						var lat = Number(g && g.latitude), lon = Number(g && g.longitude);
+						if (!isFinite(lat) || !isFinite(lon)) throw new Error('定位字段不全');
+						return { city: composeCityName(g), lat: lat, lon: lon };
+					})
+					.catch(fromGeojs);		// 主接口不行就换一家
+			}
+
+			// 备用定位：geojs.io。只保证拿到经纬度（地名常常是空的，那就只显示天气不显示地名，
+			// 页面上本来也做了"没地名就不显示"的处理）。
+			function fromGeojs() {
+				return getJSON('https://get.geojs.io/v1/ip/geo.json', 6000).then(function (d) {
+					var lat = Number(d && d.latitude), lon = Number(d && d.longitude);
+					if (!isFinite(lat) || !isFinite(lon)) throw new Error('备用定位也失败');
+					return { city: cleanAdminName(d.city || ''), lat: lat, lon: lon };
+				});
+			}
+
+			// 地名清洗：削掉"市/县/区"这类行政后缀、繁体转简体，念着才自然。
+			// 这个接口对部分地方会返回繁体（"濟南市""灌南縣"），所以要先转一道。
+			var TRAD_TO_SIMP = {
+				'濟': '济', '東': '东', '臺': '台', '灣': '湾', '廣': '广', '門': '门',
+				'寧': '宁', '廈': '厦', '蘇': '苏', '遼': '辽', '貴': '贵', '雲': '云',
+				'龍': '龙', '陽': '阳', '陰': '阴', '華': '华', '國': '国', '興': '兴',
+				'義': '义', '濱': '滨', '縣': '县', '區': '区', '頭': '头', '島': '岛',
+				'豐': '丰', '澤': '泽', '蘭': '兰', '鹽': '盐', '錦': '锦', '營': '营',
+				'莊': '庄', '驛': '驿', '淵': '渊', '瀋': '沈', '內': '内', '壩': '坝',
+				'崗': '岗', '舖': '铺', '橋': '桥', '鎮': '镇', '鄉': '乡',
+				'瀘': '泸', '灤': '滦', '潯': '浔', '濰': '潍', '蕪': '芜', '蘆': '芦',
+				'紅': '红', '綠': '绿', '藍': '蓝', '銅': '铜', '鐵': '铁', '長': '长',
+				'馬': '马', '鳥': '鸟', '魚': '鱼', '魯': '鲁', '齊': '齐',
+				'開': '开', '關': '关', '陝': '陕', '慶': '庆', '愛': '爱',
+				// 地名里高频、但上面没覆盖到的：黄浦的"黃"、滩涂的"灘"、山岭的"嶺"……
+				'黃': '黄', '灘': '滩', '濛': '蒙', '澗': '涧', '瀟': '潇', '巖': '岩',
+				'嶽': '岳', '塢': '坞', '嶼': '屿', '嶺': '岭', '陸': '陆', '陘': '陉',
+				'隴': '陇', '潿': '涠', '灄': '滠', '灃': '沣', '澮': '浍', '瀦': '潴',
+				'蓀': '荪', '鶯': '莺', '鷗': '鸥', '鴉': '鸦', '鶴': '鹤', '鷹': '鹰',
+				'蔥': '葱', '藹': '蔼', '蘞': '蔹', '蘊': '蕴', '蕒': '荬'
+			};
+			function toSimplified(s) {
+				return String(s).replace(/[\u4e00-\u9fff]/g, function (ch) {
+					return TRAD_TO_SIMP[ch] || ch;
+				});
+			}
+			function cleanAdminName(s) {
+				var t = toSimplified(s || '').trim();
+				if (!t) return '';
+				// "自治县 / 自治州 / 自治旗 / 自治区"是地名本身的一部分，削掉会变得不通顺
+				// （"阜新蒙古族自治县" → "阜新蒙古族"），所以整名保留
+				if (/自治[县州旗区]$/.test(t)) return t;
+				// "XX新区 / XX开发区 / XX林区"这类整体后缀，削掉，"浦东新区"→"浦东"
+				t = t.replace(/(新区|开发区|经济开发区|高新区|管理区|林区|矿区|特区)$/, '');
+				// 普通行政后缀，"连云港市"→"连云港"、"灌南县"→"灌南"、"滨城区"→"滨城"
+				return t.replace(/[市县区旗盟]$/, '');
+			}
+
+			// 拼一个"市 + 县/区"的地名，效果跟 QQ 天气那个"连云港灌南"一样。
+			// 该有的情况都兜住了：
+			//   连云港市 + 灌南縣   → 连云港灌南
+			//   济南市   + 章丘区   → 济南章丘
+			//   北京市   + 东城区   → 北京东城
+			//   阜新市   + 阜新蒙古族自治县 → 阜新蒙古族自治县（县名已含市名，不再重复前缀）
+			//   只有一级地名           → 就显示那一级
+			function composeCityName(g) {
+				var city = cleanAdminName(g && g.city);
+				var loc  = cleanAdminName(g && g.locality);
+				if (!loc) return city;
+				if (!city) return loc;
+				if (loc === city) return city;					// 两级一样，只留一个
+				if (loc.indexOf(city) === 0) return loc;		// 县名里已经带了市名
+				if (city.indexOf(loc) === 0) return city;
+				return city + loc;								// 跟 QQ 一样直接连写
+			}
+
+			// ③ 天气：拿经纬度问 open-meteo
+			function fetchWeather(lat, lon) {
+				var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat +
+					'&longitude=' + lon +
+					'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code' +
+					'&daily=temperature_2m_max,temperature_2m_min' +
+					'&timezone=auto&forecast_days=1';
+				return getJSON(url, 7000).then(function (w) {
+					var cur = w && w.current;
+					if (!cur) throw new Error('天气数据为空');
+					return {
+						temp: Math.round(cur.temperature_2m),			// 当前气温
+						feels: Math.round(cur.apparent_temperature),	// 体感
+						humidity: Math.round(cur.relative_humidity_2m),	// 湿度
+						code: cur.weather_code,							// 天气代码，交给 describeWeather 翻译
+						high: w.daily && w.daily.temperature_2m_max ? Math.round(w.daily.temperature_2m_max[0]) : null,
+						low: w.daily && w.daily.temperature_2m_min ? Math.round(w.daily.temperature_2m_min[0]) : null
+					};
+				});
+			}
+
+			// 把上面拿到的数据画成一句话，塞进胶囊里
+			function render(city, d) {
+				var w = describeWeather(d.code);
+				box.textContent = '';							// 先清空，避免重复渲染叠字
+				function span(cls, txt) {
+					var s = document.createElement('span');
+					if (cls) s.className = cls;
+					s.textContent = txt;
+					box.appendChild(s);
+				}
+				span('wx-icon', w.icon + ' ');
+				if (city) {										// 拿到城市名才显示，没拿到不硬凑
+					span('wx-city', city);
+					span('wx-sep', '·');
+				}
+				span('', w.text + ' ' + d.temp + '°C');
+				// 最高最低温：有就顺带说一句，没有（接口没给）就不显示
+				if (d.high != null && d.low != null) {
+					span('wx-sep', '·');
+					span('', d.low + '~' + d.high + '°C');
+				}
+				// 体感差得多（≥3 度）才提一句，免得平时啰嗦
+				if (d.feels != null && Math.abs(d.feels - d.temp) >= 3) {
+					span('wx-sep', '·');
+					span('', '体感 ' + d.feels + '°C');
+				}
+			}
+
+			// 拉一轮完整数据（定位 → 天气），成功返回 {city, data}，失败抛错
+			function fetchOnce() {
+				return locate().then(function (p) {
+					return fetchWeather(p.lat, p.lon).then(function (data) {
+						return { city: p.city, data: data };
+					});
+				});
+			}
+
+			// 读一眼缓存。返回值：
+			//   'fresh' —— 2 分钟内的，直接用，这次就不请求了
+			//   'shown' —— 老的，已贴上去垫底，还得去拉最新
+			//   'none'  —— 没缓存或坏了
+			function showCache() {
+				try {
+					var raw = localStorage.getItem(CACHE_KEY);
+					if (!raw) return 'none';
+					var cached = JSON.parse(raw);
+					if (!cached || !cached.data || typeof cached.data.temp !== 'number') return 'none';
+					render(cached.city, cached.data);		// 先贴上去，页面立刻有内容
+					if (cached.at && (Date.now() - cached.at) < FRESH_MS) return 'fresh';
+					return 'shown';
+				} catch (e) { return 'none'; }				// 缓存坏了无所谓，正常往下走
+			}
+
+			// 免费接口偶尔会抽风（返回残缺数据或超时），所以失败后隔几秒再试，
+			// 最多试 RETRY_MAX 次——访客多等一会儿就能看到，好过一直空着。
+			var RETRY_MAX = 3;
+			var RETRY_DELAY = 4000;						// 每次重试间隔 4 秒
+
+			function attempt(n) {
+				fetchOnce()
+					.then(function (r) {
+						render(r.city, r.data);
+						try {
+							localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), city: r.city, data: r.data }));
+						} catch (e) { /* 存不下就算了，不影响显示 */ }
+					})
+					.catch(function () {
+						if (n < RETRY_MAX) setTimeout(function () { attempt(n + 1); }, RETRY_DELAY);
+						// 试满还是失败就安静放弃：宁可不显示，也不弹红字打扰访客
+					});
+			}
+			// 开跑：先看缓存，很新的就直接用、不再请求；否则贴上来垫底、同时去拉最新。
+			var cacheState = showCache();
+			if (cacheState !== 'fresh') attempt(1);
+		})();
+
+		/* ---------- 页脚「最近更新」：自动读这张网页的修改时间 ----------
+		   document.lastModified 是浏览器从响应头里拿到的"这个文件的最后修改时间"，
+		   不用我们手写日期，也不会忘记更新。
+		   它还有个额外用处：如果你看到的是缓存的旧副本，这里显示的就是旧日期，
+		   一眼就能分辨"是没更新"还是"没拉到新版"。 */
+		(function showBuildTime() {
+			var el = document.getElementById('buildTag');
+			if (!el) return;
+			var d = new Date(document.lastModified);
+			if (isNaN(d.getTime())) return;		// 读不到就保持"—"，不编一个假日期
+			function p(n) { return String(n).padStart(2, '0'); }
+			el.textContent = '最近更新 ' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+				' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+		})();
+
+		/* ---------- 自检：浏览器是不是在替我们"自动反色" ----------
+		   原理来自 Chrome 官方文档《自动深色主题》里那段探测代码：
+		   造一个纯白的小方块，读它"实际算出来的颜色"。
+		   如果拿到的不是纯白 rgb(255,255,255)，说明浏览器在渲染时
+		   偷偷把颜色改掉了——也就是我们一直怀疑的"自动反色"。
+		   正常情况下（我们已经在 <head> 声明了 color-scheme: only light）
+		   这个探测应当永远为假，提示条不会出现；
+		   万一它冒出来了，就成了"实锤"：问题在浏览器设置，不在页面代码。 */
+		(function detectAutoDark() {
+			var probe = document.createElement('div');
+			// 全 0 尺寸 + 直接脱离文档流，保证它既看不见、也不影响布局
+			probe.style.cssText = 'position:absolute;top:-9999px;left:-9999px;width:0;height:0;' +
+				'background-color:rgb(255,255,255);';
+			document.body.appendChild(probe);
+
+			// 用 setTimeout 0 推到本轮渲染之后再读，拿到的才是"最终结算颜色"
+			setTimeout(function () {
+				var c = getComputedStyle(probe).backgroundColor;
+				document.body.removeChild(probe);
+				// 容差处理：少数内核会把 rgb(255,255,255) 写成 rgba(255,255,255,1)
+				var isWhite = /^rgb\(\s*255,\s*255,\s*255\s*\)$/.test(c) ||
+					/^rgba\(\s*255,\s*255,\s*255,\s*1\s*\)$/.test(c);
+				if (!isWhite) {
+					document.documentElement.classList.add('auto-dark');	// 留个标记，方便你按 F12 一眼看到
+					var hint = document.getElementById('autoDarkHint');
+					if (hint) hint.hidden = false;
+				}
+			}, 0);
+		})();
+
+		/* ---------- 深色模式切换（第二步） ----------
+		   分工：<head> 里的脚本负责「进场前先定调」（防闪烁），
+		   这里的脚本负责「进场后的所有互动」：点按钮切换、记小本本、
+		   盯着系统深浅色的变化。
+		   CSS 那边的分工：深色变量全部挂在 html[data-theme="dark"] 上，
+		   JS 从头到尾只干一件事——改 html 的 data-theme 属性。 */
+
+		var THEME_KEY = 'xm-theme';				// 当前整套外观：light / dark / warm / mint
+		var SKIN_KEY  = 'xm-skin';				// 上次选的"浅色皮肤"：light / warm / mint
+		var DEFAULT_SKIN = 'light';				// 雾蓝是默认皮肤
+		var rootEl = document.documentElement;	// documentElement 就是 <html> 标签本身
+		var sysDark = window.matchMedia('(prefers-color-scheme: dark)');	// 一个「系统深浅色探测器」
+
+		// 读写小本本统一走这两个函数：隐私模式下 localStorage 会报错，
+		// 用 try 兜住，页面不至于因为"记不住偏好"整个崩掉。
+		function readLS(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+		function saveLS(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+
+		function currentTheme() { return rootEl.getAttribute('data-theme'); }
+
+		function setTheme(t) {
+			rootEl.setAttribute('data-theme', t);	// 一行代码换装，剩下的全交给 CSS 变量
+			document.getElementById('themeToggle').textContent = (t === 'dark') ? '◐ 日间' : '◐ 夜间';
+
+			// 换肤时同步更新 color-scheme：手动点到浅色皮肤的那一下，
+			// 必须同时把这句"谢绝自动反色"的声明改回去，
+			// 否则浏览器下次重绘又会热心地替我们翻黑（就是"被深色盖住"那一幕）。
+			var csMeta = document.querySelector('meta[name="color-scheme"]');
+			if (csMeta) csMeta.setAttribute('content', t === 'dark' ? 'only dark' : 'only light');
+
+			// 预览条高亮：在深色模式下，高亮"记着的那套浅色皮肤"，
+			// 这样你一眼就知道点「◐ 日间」会回到哪套配色。
+			var active = (t === 'dark') ? (readLS(SKIN_KEY) || DEFAULT_SKIN) : t;
+			document.querySelectorAll('.skin-pill').forEach(function (btn) {
+				btn.setAttribute('aria-pressed', String(btn.getAttribute('data-skin') === active));
+			});
+
+			// 手机浏览器顶栏跟着换色（不然页面变浅了、顶栏还是黑的，看着像没切干净）。
+			// 直接读 --c-bg 这个变量本身：它不带过渡、改完立刻就是新值，
+			// 而 background-color 那条是有过渡的，读它只会拿到动画中间的颜色。
+			var meta = document.querySelector('meta[name="theme-color"]');
+			if (meta) {
+				var bg = getComputedStyle(rootEl).getPropertyValue('--c-bg').trim();
+				if (bg) meta.setAttribute('content', bg);
+			}
+		}
+
+		// 打开页面时把按钮文字和当前状态对齐（外观本身 head 里已定好）
+		setTheme(currentTheme() || DEFAULT_SKIN);
+
+		document.getElementById('themeToggle').addEventListener('click', function () {
+			// 深色时切回"上次选的浅色皮肤"（没选过就是雾蓝），浅色时切到深夜
+			var next = (currentTheme() === 'dark') ? (readLS(SKIN_KEY) || DEFAULT_SKIN) : 'dark';
+			setTheme(next);
+			saveLS(THEME_KEY, next);
+		});
+
+		// 皮肤预览条：点一下换一整套配色，并记住选择
+		document.querySelectorAll('.skin-pill').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				var skin = btn.getAttribute('data-skin');
+				setTheme(skin);
+				saveLS(THEME_KEY, skin);
+				saveLS(SKIN_KEY, skin);
+			});
+		});
+
+		// 没手动选过的话，系统切换深浅色时页面跟着变
+		//（比如 Windows 傍晚自动切夜间模式，这边不用刷新就能跟上）
+		sysDark.addEventListener('change', function (e) {
+			if (!readLS(THEME_KEY)) {			// readLS 自带 try，隐私模式下这里也不会崩
+				setTheme(e.matches ? 'dark' : 'light');
+			}
+		});
+
+		/* ---------- 滚动入场动画（跟"绮望·诗蔻蒂"那站学的） ----------
+		   做法：给要出场的元素挂上 .reveal 和一段延迟 --d，
+		   等它滚进视野时再加 .in，CSS 里的 fadeUp 动画就跑起来。
+		   IntersectionObserver 是浏览器自带的"看我进屏幕了吗"的工具，
+		   比监听 scroll 事件省性能（不用每滚一像素算一次）。 */
+		(function revealOnScroll() {
+			// 只有我们支持的浏览器才加 .reveal，不支持时元素保持正常显示，
+			// 不会出现"动画没跑所以看不见"的惨案。
+			if (!('IntersectionObserver' in window)) return;
+
+			var items = [];
+			// 出场顺序：导航整条 → 标题 → 问候语 → 时间 → 每张卡片
+			// 注意 weather 不在这里：它是异步拉来的，出场时可能还没数据，
+			// 早挂 .reveal 会让它一直保持"透明的待出场态"，等数据到了又看不见。
+			// 所以天气自己有一套淡入（见 #weather 的 wx-in 动画），各走各的。
+			document.querySelectorAll('header, #greeting, #clock, h1').forEach(function (el) {
+				items.push(el);
+			});
+			document.querySelectorAll('.col').forEach(function (el) {
+				items.push(el);
+			});
+
+			items.forEach(function (el, i) {
+				el.classList.add('reveal');
+				el.style.setProperty('--d', (i * 0.09) + 's');	// 依次错开一点，像瀑布
+			});
+
+			var io = new IntersectionObserver(function (entries) {
+				entries.forEach(function (en) {
+					if (en.isIntersecting) {
+						en.target.classList.add('in');
+						io.unobserve(en.target);	// 出场一次就够，不用反复演
+					}
+				});
+			}, { threshold: 0.12 });
+
+			items.forEach(function (el) { io.observe(el); });
+		})();
+	</script>
+</body>
+</html>
