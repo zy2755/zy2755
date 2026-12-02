@@ -1,62 +1,72 @@
 <div align="center">
-  <img src="./assets/banner.svg" alt="zy2755 — 把日常的麻烦，写成小工具" width="100%">
+  <img src="./assets/banner.svg" alt="zy2755 — turning everyday friction into tiny tools" width="100%">
 </div>
 
 <br>
 
-我大概属于那种人：遇到一个小麻烦，第一反应不是「忍一下」，而是「那我写个工具吧」。
+I'm the kind of person who, when I hit a small annoyance, doesn't think "I'll just live with it" — I think "let me write a tool for that."
 
-写 **Android**（Kotlin + Compose）、**Python** 脚本、**TypeScript** 工具，
-也常年在 Windows 上给自己造桌面小玩意。
-技术上有个藏不住的偏好 —— **液态玻璃**：为了那点折射和模糊的手感，可以把一个底栏返工十几遍。
-
-<br>
-
-### 🧊 现在在折腾
-
-- **项目管家 Project Hub** —— 把「本地项目文件夹 ↔ GitHub 仓库」管起来：扫描导入、实时 Git 状态、一键跳转
-- **液态玻璃** —— 在 Android Compose 和 Web 里复刻 iOS 26 那套折射效果，并整理成可复用的方案
-- **AnonSchedule** —— 自己的课表 App，一路接进教务系统和学习通
-- **AI Agent 工具链** —— MCP server、用量抓取、浏览器自动化
-- **游戏日常自动化** —— 基于 MaaFramework 的那一套
+Mostly **Android** (Kotlin + Compose), **Python** scripts, and **TypeScript** tooling, plus a steady stream of small desktop utilities for Windows.
+One preference I can't hide: **Liquid Glass**. For that little bit of refraction and blur, I'll rebuild a bottom bar a dozen times over.
 
 <br>
 
-### 📦 项目
+### 🧊 Currently tinkering
 
-**液态玻璃**
+- **Project Hub** — keeping local project folders and their GitHub repos in sync: scan & import, live Git status, one-click jump
+- **Liquid Glass** — recreating that iOS 26 refraction in Android Compose and on the web, packaged into something reusable
+- **AnonSchedule** — my own timetable app, wired into the school's academic system and Xuexitong
+- **AI agent tooling** — MCP servers, usage scraping, browser automation
+- **Game dailies automation** — the MaaFramework stack
 
-| 项目 | 一句话 | 栈 |
+<br>
+
+### 📦 Projects
+
+**Liquid Glass**
+
+| Project | What it is | Stack |
 | :-- | :-- | :-- |
-| [liquid-glass-bottom-bar](https://github.com/zy2755/liquid-glass-bottom-bar) | 底栏液态玻璃跨软件可复用方案：Compose 生产级实现 + Web 的 SVG 位移贴图折射，附参数速查与降级策略 | Kotlin |
+| [liquid-glass-bottom-bar](https://github.com/zy2755/liquid-glass-bottom-bar) | A reusable, cross-app take on the Liquid Glass bottom bar: production-grade Compose implementation plus SVG displacement-map refraction on the web, with a parameter cheat sheet and fallback strategy | Kotlin |
 
 **Android**
 
-| 项目 | 一句话 | 栈 |
+| Project | What it is | Stack |
 | :-- | :-- | :-- |
-| [AnonSchedule](https://github.com/zy2755/AnonSchedule) | 课程表 App：周课表 / 教务导入 / 学习通 / 桌面小组件 / 液态玻璃 | Kotlin |
-| [splitpatch](https://github.com/zy2755/splitpatch) | 把 LSPatch / NPatch 内嵌模式的 APK 拆回原包与模块（Windows GUI + 原生 Android） | Python |
+| [AnonSchedule](https://github.com/zy2755/AnonSchedule) | Timetable app: weekly view / academic-system import / Xuexitong / home-screen widget / Liquid Glass | Kotlin |
+| [zhazi-editor](https://github.com/zy2755/zhazi-editor) | An open-source Android **.docx** editor: Chinese text breaks into word chips, tap to format font, size or colour — no long-press dragging | Kotlin |
+| [splitpatch](https://github.com/zy2755/splitpatch) | Splits LSPatch / NPatch embedded-mode APKs back into the original app and its modules (Windows GUI + native Android) | Python |
+| [MuFileTools-Android](https://github.com/zy2755/MuFileTools-Android) | The Android side of my file converter: page extraction / PDF toolbox / Word table-of-contents / image tools, fully local | Kotlin |
 
-**桌面小工具**
+**Desktop utilities**
 
-| 项目 | 一句话 | 栈 |
+| Project | What it is | Stack |
 | :-- | :-- | :-- |
-| [project-hub](https://github.com/zy2755/project-hub) | 项目管家：本地项目文件夹 ↔ GitHub 仓库的映射管理，扫描导入 / 实时 Git 状态 / 快捷筛选，纯标准库零依赖 | Python |
-| [picline](https://github.com/zy2755/picline) | 图墙 · 截图，晾起来 —— 把每张截图挂到屏幕顶端的晾衣绳上 | JavaScript |
-| [MuFileTools](https://github.com/zy2755/MuFileTools) | 文件转换器：PDF / Word / Excel → 图片或文件，外加图片转 ICO | Python |
-| [display-dimmer-zh](https://github.com/zy2755/display-dimmer-zh) | Display Dimmer 的非官方简体中文汉化工具包（只放工具与词典，不含二进制） | C# |
+| [project-hub](https://github.com/zy2755/project-hub) | Project Hub: maps local project folders to their GitHub repos — scan & import, live Git status, quick filters, plus commit/push and releases without opening a terminal. Zero dependencies | Python |
+| [picline](https://github.com/zy2755/picline) | PicLine — pin every screenshot to a clothesline at the top of your screen | Rust |
+| [video-frame-grab](https://github.com/zy2755/video-frame-grab) | Drop in a video, land on the exact frame, export it as an image. Frame-accurate (formula verified against full-decode ground truth), hover thumbnails along the timeline, batch interval export | Python |
+| [MuFileTools](https://github.com/zy2755/MuFileTools) | File converter: PDF / Word / Excel → images or files, plus image → ICO | Python |
+| [chunkdl](https://github.com/zy2755/chunkdl) | Multi-threaded, resumable downloader built on the standard library alone (Python 3.7+), with a drag-and-drop `.bat` entry and a portable exe | Python |
+| [uu-custom-screensaver](https://github.com/zy2755/uu-custom-screensaver) | Swaps the UU Remote privacy screensaver for your own image: your screen shows what you want, the remote view still gets a normal desktop | Python |
+| [display-dimmer-zh](https://github.com/zy2755/display-dimmer-zh) | Unofficial Simplified Chinese localization toolkit for Display Dimmer (tools and dictionary only, no binaries bundled) | C# |
 
-**AI Agent & 自动化**
+**AI agents & automation**
 
-| 项目 | 一句话 | 栈 |
+| Project | What it is | Stack |
 | :-- | :-- | :-- |
-| [agent-browser-mcp](https://github.com/zy2755/agent-browser-mcp) | 给 AI agent 用的可靠浏览器控制 MCP server：ref 点击 + 断联自愈 | TypeScript |
-| [wb-usage-fetchers](https://github.com/zy2755/wb-usage-fetchers) | AI 编码工具用量抓取 + 积分到期预警 | Python |
-| [MaaBAHelper](https://github.com/zy2755/MaaBAHelper) | 蔚蓝档案国服日常自动化助手（MaaFramework PI V2） | Python |
+| [browser-ref-mcp](https://github.com/zy2755/browser-ref-mcp) | A reliable browser-control MCP server for AI agents: click by ref, self-healing sessions, no browser download | TypeScript |
+| [wb-usage-fetchers](https://github.com/zy2755/wb-usage-fetchers) | Usage scraping for AI coding tools, with credit-expiry alerts | Python |
+| [MaaBAHelper](https://github.com/zy2755/MaaBAHelper) | Daily-task automation for Blue Archive (CN), built on MaaFramework PI V2 | Python |
+
+**Game tooling**
+
+| Project | What it is | Stack |
+| :-- | :-- | :-- |
+| [arknights-ship-protocol-tool](https://github.com/zy2755/arknights-ship-protocol-tool) | A lookup tool for Arknights' Ship Protocol mode — pacts, operators and strategies, on Windows and Android | Dart |
 
 <br>
 
-### 🧰 常用的家伙
+### 🧰 Toolbox
 
 ![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white)
@@ -64,7 +74,9 @@
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![C#](https://img.shields.io/badge/C%23-239120?style=flat-square&logo=csharp&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-0175C2?style=flat-square&logo=dart&logoColor=white)
+![C%23](https://img.shields.io/badge/C%23-239120?style=flat-square&logo=csharp&logoColor=white)
 ![Electron](https://img.shields.io/badge/Electron-47848F?style=flat-square&logo=electron&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white)
@@ -72,16 +84,16 @@
 
 <br>
 
-### 🍃 一点小事
+### 🍃 A few things about me
 
-- 相信**最好的工具是刚好解决自己问题的那一个** —— 所以仓库里全是我自己天天在用的东西
-- 界面能多看一眼就多看一眼，动画掉一帧会难受
-- 写东西的习惯：先让它在本地跑通，再搬上来
-- 偏爱零依赖 —— 能靠标准库解决的，就不多装一个包
-- 上游致敬：[Kyant0/AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass)，液态玻璃的很多启发来自他
+- I believe **the best tool is the one that solves exactly your own problem** — which is why everything here is something I actually use
+- If something is worth looking at, it's worth getting right; dropping a single frame of animation bothers me
+- My habit: get it working locally first, then bring it up here
+- Zero dependencies whenever possible — if the standard library can do it, I won't add a package
+- Upstream credit: [Kyant0/AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) — a lot of my Liquid Glass thinking started there
 
 <br>
 
 <div align="center">
-  <sub>既然没人替你写那个工具，那就自己写。</sub>
+  <sub>If nobody is going to write that tool for you, write it yourself.</sub>
 </div>
