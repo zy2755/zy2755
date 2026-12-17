@@ -11,6 +11,12 @@ One preference I can't hide: **Liquid Glass**. For that little bit of refraction
 
 <br>
 
+<div align="center">
+  <img src="https://github-readme-stats.vercel.app/api?username=zy2755&show_icons=true&theme=tokyonight&rank_icon=github" alt="zy2755's GitHub stats">
+</div>
+
+<br>
+
 ### 🧊 Currently tinkering
 
 - **Project Hub** — keeping local project folders and their GitHub repos in sync: scan & import, live Git status, one-click jump
