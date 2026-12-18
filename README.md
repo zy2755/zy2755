@@ -9,8 +9,6 @@ I'm the kind of person who, when I hit a small annoyance, doesn't think "I'll ju
 Mostly **Android** (Kotlin + Compose), **Python** scripts, and **TypeScript** tooling, plus a steady stream of small desktop utilities for Windows.
 One preference I can't hide: **Liquid Glass**. For that little bit of refraction and blur, I'll rebuild a bottom bar a dozen times over.
 
-🌿 **[小睦聚合 (Xiaomu Hub)](https://zy2755.github.io/zy2755/)** — a small homepage of mine: handy links, dashboards, anime and notes. It's a static site served by GitHub Pages from the `docs/` folder of this repo.
-
 <br>
 
 <div align="center">
