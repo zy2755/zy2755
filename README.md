@@ -78,19 +78,6 @@ One preference I can't hide: **Liquid Glass**. For that little bit of refraction
 
 <br>
 
-### 🗂 What's in this repo
-
-This repo does double duty: it renders the profile you're reading, and its `docs/` folder is the source of [小睦聚合](https://zy2755.github.io/zy2755/), served by GitHub Pages.
-
-| Path | Role |
-| :-- | :-- |
-| `README.md` · `assets/banner.svg` | this profile page and its banner |
-| `docs/index.html` | 小睦聚合 — page layout |
-| `docs/data.js` | every line of site copy and every link (the file to edit) |
-| `docs/theme.css` | theme styling |
-| `docs/bg-pc*.svg` · `docs/bg-mobile*.svg` | four skins — default / dark / mint / warm — each in desktop and mobile variants |
-| `docs/favicon*` · `docs/apple-touch-icon.png` · `docs/og-image.js` | icons and the link-preview image |
-
 <br>
 
 ### 🧰 Toolbox
